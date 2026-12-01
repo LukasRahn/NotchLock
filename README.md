@@ -2,63 +2,63 @@
 
 # NotchLock •ᴗ•
 
-**Sperrt Tastatur, Maus und Gesten – direkt aus der Notch.**<br>
-Für Katzen auf der Tastatur, Kinder vorm Video oder zum Putzen.
+**Lock your keyboard, mouse and gestures – right from the notch.**<br>
+For cats on the keyboard, kids watching videos, or cleaning your Mac.
 
-<img src="docs/demo.gif" width="560" alt="NotchLock: Notch aufklappen, sperren, Countdown, gesperrt">
+<img src="docs/demo.gif" width="460" alt="NotchLock: hover the notch, lock, countdown, locked">
 
 [**⬇ Download**](https://github.com/LukasRahn/NotchLock/releases/latest) · macOS 14+ · Apple Silicon
 
 </div>
 
-## So geht's
+## How it works
 
-1. Maus auf die Notch → Einstellungen klappen auf
-2. **Sperren** klicken (oder **⌃⌥⌘L**) → 3 · 2 · 1 → gesperrt
-3. **⌃⌥⌘L** drücken → wieder frei
+1. Hover the notch → settings slide open
+2. Click **Lock** (or press **⌃⌥⌘L**) → 3 · 2 · 1 → locked
+3. Press **⌃⌥⌘L** → unlocked
 
-✨ **Putz-Modus:** sperrt alles für genau 1 Minute.
+✨ **Cleaning mode:** locks everything for exactly one minute.
 
-## Du kannst dich nicht aussperren
+## You can't lock yourself out
 
-| Was passiert | Ergebnis |
+| What happens | Result |
 |---|---|
-| App stürzt ab, wird beendet, Mac startet neu | sofort entsperrt |
-| ⌃⌥⌘L | entsperrt immer – auch im Passwort-Modus |
-| Notfall-Timeout läuft ab | entsperrt – ohne Timeout und Ruhezustand-Entsperren gelten trotzdem 60 min |
-| Deckel zu, Ruhezustand, Sperrbildschirm | entsperrt (abschaltbar) |
+| App crashes, quits, or the Mac restarts | unlocked instantly |
+| ⌃⌥⌘L | always unlocks – even in password mode |
+| Emergency timeout runs out | unlocked – with timeout and unlock-on-sleep both off, 60 min still apply |
+| Lid closed, sleep, lock screen | unlocked (can be turned off) |
 
-> Kindersicherung, **kein** Diebstahlschutz. Wenn du weggehst: ⌃⌘Q.
+> A child lock, **not** theft protection. Walking away? Press ⌃⌘Q.
 
-## Installation
+## Install
 
-1. [`NotchLock.zip`](https://github.com/LukasRahn/NotchLock/releases/latest) laden, entpacken, nach **Programme** ziehen.
-2. Die App ist nicht von Apple notarisiert. Beim ersten Start einmal freigeben:
-   **Systemeinstellungen → Datenschutz & Sicherheit → „Trotzdem öffnen“**
-   – oder im Terminal: `xattr -dr com.apple.quarantine /Applications/NotchLock.app`
-3. Beim ersten Sperren **Bedienungshilfen** erlauben.
+1. Download [`NotchLock.zip`](https://github.com/LukasRahn/NotchLock/releases/latest), unzip, move to **Applications**.
+2. The app isn't notarized by Apple, so allow it once:
+   **System Settings → Privacy & Security → "Open Anyway"**
+   – or run `xattr -dr com.apple.quarantine /Applications/NotchLock.app`
+3. Allow **Accessibility** access the first time you lock.
 
 <details>
-<summary><b>Einstellungen</b></summary>
+<summary><b>Settings</b></summary>
 <br>
-<img src="docs/settings.png" width="420" alt="Einstellungen">
+<img src="docs/settings.png" width="380" alt="Settings">
 
-- **Tastatur / Maus & Scrollen / Gesten** – was gesperrt wird
-- **Notfall-Timeout** – Aus, 5, 15, 30, 60 min
-- **Master-Key** – ⌃⌥⌘L oder ein blind getipptes Passwort (Groß/klein egal, nur als Hash gespeichert)
-- **Ruhezustand entsperrt**, **Bei Anmeldung starten**
+- **Keyboard / Mouse & scrolling / Gestures** – what gets locked
+- **Emergency timeout** – off, 5, 15, 30, 60 min
+- **Master key** – ⌃⌥⌘L or a password you type blind (case-insensitive, stored only as a hash)
+- **Unlock on sleep**, **Launch at login**
 </details>
 
 <details>
-<summary><b>Selbst bauen</b></summary>
+<summary><b>Build it yourself</b></summary>
 <br>
 
-Nur Command Line Tools nötig, kein Xcode:
+Only needs the Command Line Tools, no Xcode:
 
 ```sh
 ./build.sh && open NotchLock.app
 ```
 
-Ad-hoc signierte Builds verlieren nach jedem Build den Bedienungshilfen-Zugriff (`tccutil reset Accessibility local.notchlock`). Dauerhaft: in der Schlüsselbundverwaltung ein Code-Signing-Zertifikat „NotchLock Dev“ anlegen – `build.sh` nutzt es automatisch.
-README-Bilder neu erzeugen: `tools/render.sh`
+Ad-hoc signed builds lose Accessibility access after every rebuild (`tccutil reset Accessibility local.notchlock`). To keep it, create a code signing certificate named "NotchLock Dev" in Keychain Access – `build.sh` picks it up automatically.
+Regenerate the README images: `tools/render.sh`
 </details>

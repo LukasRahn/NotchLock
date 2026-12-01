@@ -13,8 +13,8 @@ cat > $APP/Contents/Info.plist <<EOF
   <key>CFBundleName</key><string>NotchLock</string>
   <key>CFBundleExecutable</key><string>NotchLock</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>0.2</string>
-  <key>CFBundleVersion</key><string>2</string>
+  <key>CFBundleShortVersionString</key><string>0.3</string>
+  <key>CFBundleVersion</key><string>3</string>
   <key>LSUIElement</key><true/>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
 </dict></plist>
@@ -25,10 +25,10 @@ if security find-identity -p codesigning | grep -q "\"$ID\""; then
   codesign --force --options runtime -s "$ID" $APP
 else
   codesign --force --options runtime -s - $APP
-  echo "Hinweis: ad-hoc signiert – nach jedem Build Bedienungshilfen neu erlauben:"
+  echo "Note: ad-hoc signed – re-grant Accessibility after every build:"
   echo "  tccutil reset Accessibility local.notchlock"
-  echo "  Dauerhaft: Schlüsselbundverwaltung → Zertifikatsassistent → Zertifikat erstellen,"
-  echo "  Name \"$ID\", Typ \"Codesignatur\". Danach neu bauen."
+  echo "  Permanent fix: Keychain Access → Certificate Assistant → Create a Certificate,"
+  echo "  name \"$ID\", type \"Code Signing\". Then rebuild."
 fi
 $APP/Contents/MacOS/NotchLock --selftest
-echo "Fertig: open $PWD/$APP"
+echo "Done: open $PWD/$APP"

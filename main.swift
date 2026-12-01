@@ -87,10 +87,10 @@ private func tapCallback(proxy: CGEventTapProxy, type: CGEventType, event: CGEve
 }
 
 enum LockError: String {
-    case noAccess = "Bedienungshilfen-Zugriff fehlt – unten auf ⚠︎ klicken"
-    case nothing = "Nichts zum Sperren ausgewählt"
-    case secureInput = "Ein Passwortfeld ist aktiv (geschützte Eingabe) – erst schließen"
-    case tap = "Sperre startet nicht – Zugriff neu erlauben: tccutil reset Accessibility local.notchlock"
+    case noAccess = "Accessibility access missing – click ⚠︎ below"
+    case nothing = "Nothing selected to lock"
+    case secureInput = "A password field is active (Secure Input) – close it first"
+    case tap = "Lock failed – re-grant access: tccutil reset Accessibility local.notchlock"
 }
 
 struct LockPlan {
@@ -295,7 +295,7 @@ struct NotchView: View {
         VStack(spacing: 0) {
             header
             if !open && locker.locked {
-                Text(usesPass ? "Passwort tippen · ⌃⌥⌘L" : "⌃⌥⌘L zum Entsperren")
+                Text(usesPass ? "Type password · ⌃⌥⌘L" : "⌃⌥⌘L to unlock")
                     .font(.system(size: 10, weight: .medium)).foregroundStyle(secondary)
                     .padding(.bottom, 7)
                     .transition(.opacity)
@@ -331,7 +331,7 @@ struct NotchView: View {
                 .foregroundStyle(busy ? accent : .white)
                 .contentTransition(.symbolEffect(.replace))
                 .symbolEffect(.bounce, value: locker.locked)
-                .accessibilityLabel(locker.locked ? "Gesperrt" : "Entsperrt")
+                .accessibilityLabel(locker.locked ? "Locked" : "Unlocked")
             if !open, locker.locked, let until = locker.until {
                 Text(until, style: .timer).font(.system(size: 11, weight: .semibold)).monospacedDigit().foregroundStyle(accent)
             }
@@ -422,7 +422,7 @@ struct NotchView: View {
                 resignFields()
                 if locker.locked { locker.unlock() } else if locker.countdown != nil { locker.cancel() } else { locker.arm(.fromSettings()) }
             } label: {
-                Text(locker.locked ? "Entsperren" : locker.countdown.map { "Abbrechen · \($0)" } ?? "Sperren")
+                Text(locker.locked ? "Unlock" : locker.countdown.map { "Cancel · \($0)" } ?? "Lock")
                     .font(.system(size: 13, weight: .semibold))
                     .contentTransition(.numericText(countsDown: true))
                     .frame(maxWidth: .infinity, minHeight: 34)
@@ -439,8 +439,8 @@ struct NotchView: View {
                         .frame(width: 34, height: 34).background(.white.opacity(0.12), in: Circle()).contentShape(Circle())
                 }
                 .buttonStyle(.plain)
-                .help("Putz-Modus: alles für 1 Minute sperren")
-                .accessibilityLabel("Putz-Modus: alles für 1 Minute sperren")
+                .help("Cleaning mode: lock everything for 1 minute")
+                .accessibilityLabel("Cleaning mode: lock everything for 1 minute")
             }
         }
     }
@@ -451,62 +451,62 @@ struct NotchView: View {
             if let e = locker.error {
                 note(e.rawValue, accent)
             } else if locker.locked, let until = locker.until {
-                Text("Entsperrt automatisch in \(Text(until, style: .timer))").font(.system(size: 10)).foregroundStyle(secondary)
+                Text("Unlocks automatically in \(Text(until, style: .timer))").font(.system(size: 10)).foregroundStyle(secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
 
             VStack(spacing: 10) {
                 group {
-                    toggleRow("keyboard", "Tastatur", $kb); divider
-                    toggleRow("computermouse", "Maus & Scrollen", $mouse); divider
-                    toggleRow("hand.draw", "Gesten", $gest)
+                    toggleRow("keyboard", "Keyboard", $kb); divider
+                    toggleRow("computermouse", "Mouse & scrolling", $mouse); divider
+                    toggleRow("hand.draw", "Gestures", $gest)
                 }
                 group {
-                    cycleRow("timer", "Notfall-Timeout", timeout == 0 ? "Aus" : "\(timeout) min") {
+                    cycleRow("timer", "Emergency timeout", timeout == 0 ? "Off" : "\(timeout) min") {
                         let all = [0, 5, 15, 30, 60]
                         timeout = all[((all.firstIndex(of: timeout) ?? 0) + 1) % all.count]
                     }
                     divider
-                    cycleRow("key", "Master-Key", method == "pass" ? "Passwort" : "⌃⌥⌘L") { method = method == "pass" ? "combo" : "pass" }
+                    cycleRow("key", "Master key", method == "pass" ? "Password" : "⌃⌥⌘L") { method = method == "pass" ? "combo" : "pass" }
                     if method == "pass" {
                         divider
                         if passHash.isEmpty {
                             HStack(spacing: 8) {
-                                SecureField("Passwort, mind. \(minPass) Zeichen", text: $ui.draft)
+                                SecureField("Password, min. \(minPass) characters", text: $ui.draft)
                                     .textFieldStyle(.plain).font(.system(size: 13)).onSubmit(savePass)
-                                Button("Sichern", action: savePass).buttonStyle(.plain).font(.system(size: 12, weight: .semibold))
+                                Button("Save", action: savePass).buttonStyle(.plain).font(.system(size: 12, weight: .semibold))
                                     .foregroundStyle(ui.draft.count >= minPass ? .white : .white.opacity(0.3))
                                     .disabled(ui.draft.count < minPass)
                             }
                             .padding(.leading, 30).frame(height: 32)
                         } else {
-                            row("checkmark", "Passwort gesetzt") {
-                                Button("Ändern") { passHash = ""; passLen = 0 }.buttonStyle(.plain).font(.system(size: 12)).foregroundStyle(secondary)
+                            row("checkmark", "Password set") {
+                                Button("Change") { passHash = ""; passLen = 0 }.buttonStyle(.plain).font(.system(size: 12)).foregroundStyle(secondary)
                             }
                         }
                     }
                 }
-                if timeout == 0 && !sleep { note("Ohne Timeout und Ruhezustand-Entsperren gilt trotzdem \(forcedTimeout) min.") }
-                if method == "pass" { note("Blind tippen, Groß/klein egal. ⌃⌥⌘L geht immer. Kein echtes Passwort verwenden.") }
+                if timeout == 0 && !sleep { note("Without timeout and unlock-on-sleep, \(forcedTimeout) min still apply.") }
+                if method == "pass" { note("Type it blind, case doesn't matter. ⌃⌥⌘L always works. Don't use a real password.") }
             }
             .disabled(busy)
             .opacity(busy ? 0.4 : 1)
 
             group {
-                toggleRow("moon", "Ruhezustand entsperrt", $sleep); divider
-                toggleRow("power", "Bei Anmeldung starten", login)
+                toggleRow("moon", "Unlock on sleep", $sleep); divider
+                toggleRow("power", "Launch at login", login)
             }
 
             HStack(spacing: 12) {
-                note("Kindersicherung, kein Diebstahlschutz")
+                note("Child lock, not theft protection")
                 if !locker.trusted {
                     Button {
                         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
                     } label: { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(accent) }
-                        .help("Bedienungshilfen-Zugriff erlauben")
-                        .accessibilityLabel("Bedienungshilfen-Zugriff erlauben")
+                        .help("Allow Accessibility access")
+                        .accessibilityLabel("Allow Accessibility access")
                 }
-                Button("Beenden") { NSApp.terminate(nil) }.font(.system(size: 10)).foregroundStyle(secondary)
+                Button("Quit") { NSApp.terminate(nil) }.font(.system(size: 10)).foregroundStyle(secondary)
             }
             .buttonStyle(.plain)
             .padding(.horizontal, 4)
@@ -583,10 +583,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
             item.button?.image = NSImage(systemSymbolName: "lock.fill", accessibilityDescription: "NotchLock")
             let menu = NSMenu()
-            menu.addItem(withTitle: "Sperren (⌃⌥⌘L)", action: #selector(lockFromMenu), keyEquivalent: "").target = self
-            menu.addItem(withTitle: "Einstellungen: Maus oben in die Bildschirmmitte", action: nil, keyEquivalent: "")
+            menu.addItem(withTitle: "Lock (⌃⌥⌘L)", action: #selector(lockFromMenu), keyEquivalent: "").target = self
+            menu.addItem(withTitle: "Settings: move the mouse to the top center", action: nil, keyEquivalent: "")
             menu.addItem(.separator())
-            menu.addItem(withTitle: "Beenden", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+            menu.addItem(withTitle: "Quit NotchLock", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
             item.menu = menu
             statusItem = item
         }
